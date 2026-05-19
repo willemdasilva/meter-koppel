@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(MONTEUR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects  Project[]
+  scanLogs  ScanLog[]
+}
+
+model Project {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdBy Int
+  creator   User     @relation(fields: [createdBy], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  buildings    Building[]
+  addresses    Address[]
+  energyMeters EnergyMeter[]
+  waterMeters  WaterMeter[]
+  scanLogs     ScanLog[]
+}
+
+model Building {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+
+  addresses Address[]
+}
+
+model Address {
+  id               Int      @id @default(autoincrement())
+  projectId        Int
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  buildingId       Int
+  building         Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  bouwnummer       String
+  straatnaam       String
+  huisnummer       String
+  postcode         String
+  plaatsnaam       String
+  energyMeterLinked String?
+  waterMeterLinked  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  scanLogs ScanLog[]
+}
+
+model EnergyMeter {
+  id              Int      @id @default(autoincrement())
+  projectId       Int
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  meterCode       String
+  serialNumber    String
+  linkedToAddressId Int?
+  manuallyAdded   Boolean  @default(false)
+  addedBy         Int?
+  createdAt       DateTime @default(now())
+}
+
+model WaterMeter {
+  id              Int      @id @default(autoincrement())
+  projectId       Int
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  meterCode       String
+  serialNumber    String
+  linkedToAddressId Int?
+  manuallyAdded   Boolean  @default(false)
+  addedBy         Int?
+  createdAt       DateTime @default(now())
+}
+
+model ScanLog {
+  id           Int      @id @default(autoincrement())
+  projectId    Int
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  addressId    Int
+  address      Address  @relation(fields: [addressId], references: [id], onDelete: Cascade)
+  meterType    MeterType
+  serialNumber String
+  action       ScanAction
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  MONTEUR
+}
+
+enum MeterType {
+  ENERGY
+  WATER
+}
+
+enum ScanAction {
+  LINKED
+  UNLINKED
+  REPLACED
+}
