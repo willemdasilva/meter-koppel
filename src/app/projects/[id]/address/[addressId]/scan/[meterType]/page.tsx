@@ -110,8 +110,8 @@ export default function ScanPage() {
       const scanner = new Html5Qrcode("qr-reader", { formatsToSupport: formats, verbose: false });
       scannerRef.current = scanner;
       await scanner.start(
-        { facingMode: { exact: "environment" } },
-        { fps: 20, qrbox: (w: number, h: number) => { const s = Math.floor(Math.min(w, h) * 0.5); return { width: s, height: s }; }, aspectRatio: 1.0, experimentalFeatures: { useBarCodeDetectorIfSupported: false } } as any,
+        { facingMode: "environment" },
+        { fps: 10, qrbox: (w: number, h: number) => { const s = Math.floor(Math.min(w, h) * 0.5); return { width: s, height: s }; }, aspectRatio: 1.0, } as any,
         (text: string) => { if (scanPausedRef.current) return; stopScanner(); if (isEnergy && isUrl(text)) extractSerial(text); else setSerialNumber(text); },
         () => {}
       );
